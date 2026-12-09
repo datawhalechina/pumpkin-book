@@ -1,5 +1,4 @@
 import { defineConfig } from 'vitepress'
-import mathjax3 from 'markdown-it-mathjax3';
 // https://vitepress.dev/reference/site-config
 
 // 1. 获取环境变量并判断
@@ -35,14 +34,16 @@ export default defineConfig({
     ],
   ],
   markdown: {
-    config(md) {
-      md.use(mathjax3, {
-        tex: {
-          macros: {
-            textcircled: ['\\enclose{circle}{#1}', 1]
-          }
+    // 公式用 VitePress 自带的 math：它内部 import package.json 里的 markdown-it-mathjax3（所以这个依赖要留着），
+    // 下面的选项原样传给它。别改回在 config(md) 里自己 md.use(mathjax3)：VitePress 会给 <mjx-container> 加 v-pre，
+    // 自己接没有这一步，Vue 把 mjx-container 当成组件、把公式的 SVG 逐个节点编进页面脚本，构建要 7GB 多的堆内存，
+    // 预渲染的页面里也没有公式（要等脚本加载完才显示）
+    math: {
+      tex: {
+        macros: {
+          textcircled: ['\\enclose{circle}{#1}', 1]
         }
-      })
+      }
     }
   },
   themeConfig: {
