@@ -1,0 +1,28 @@
+name: whale-sync
+on:
+  push: { branches: ["master"] }
+  workflow_dispatch:
+# 同一时间只跑一次同步：连着推了几次时排队，一般以最后一次推送的内容为准
+concurrency: { group: whale-sync, cancel-in-progress: false }
+# 只读：这个任务里会执行装依赖的脚本、VitePress 的配置
+permissions: { contents: read }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    environment: whale-sync
+    steps:
+      - uses: actions/checkout@v7
+        with: { lfs: true, fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, package-manager-cache: false }
+      # SVG 里内嵌了图片的画成 PNG 要用 rsvg-convert；图里的中文要中文字体
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends librsvg2-bin fonts-wqy-microhei
+      # VitePress 站点：先装依赖（whale-sync 用仓库自己装的 VitePress 读配置），换成仓库自己的装法
+      - run: npm ci
+      - run: npx -y @datawhale/whale-sync@0
+        env:
+          WHALE_SYNC_TOKEN: ${{ secrets.WHALE_SYNC_TOKEN }}
+          WHALE_SYNC_COURSE: 2
+          WHALE_SYNC_SERVER: "https://editor.datawhale.cn"
+          # 每次用新的 npm 缓存：取到 npm 上最新的 0.x
+          npm_config_cache: ${{ runner.temp }}/whale-sync-npm
