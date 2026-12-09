@@ -13,6 +13,27 @@ export default defineConfig({
   title: "南瓜书（pumpkin-book）",
   description: "《机器学习》（西瓜书）公式详解",
   base: baseConfig,
+  // 迁到 VitePress 以前是 docsify，地址是 #/ 开头的（纸质书、别的网站里留着 #/errata、#/chapter1/chapter1 这种链接）：
+  // 打开时换成对应的页面再跳过去。docsify 小节的 ?id= 和 VitePress 的锚点对不上，只跳到那一页；路径开头的斜杠去掉，
+  // 只在本站里跳（base 是 / 时 #//example.com 不会拼成 //example.com 跳到别的网站）
+  head: [
+    [
+      'script',
+      {},
+      `(function () {
+  var hash = location.hash;
+  if (hash.indexOf('#/') !== 0) return;
+  var path = hash.slice(2).split('?')[0];
+  try { path = decodeURIComponent(path); } catch (e) {}
+  path = path.replace(/^[\\/\\\\]+/, '').replace(/\\.md$/, '').replace(/^README$/i, '');
+  // 带 .. 的回首页：不跳出 base（同一个源里的别的项目）
+  if (/(^|\\/)\\.\\.(\\/|$)/.test(path)) path = '';
+  // 页面地址带 .html（没开 cleanUrls，和站里的链接一样，不靠服务器补扩展名）
+  var page = path === '' || /\\/$/.test(path) ? path : path + '.html';
+  location.replace('${baseConfig}' + encodeURI(page));
+})();`,
+    ],
+  ],
   markdown: {
     config(md) {
       md.use(mathjax3, {
@@ -78,7 +99,7 @@ export default defineConfig({
     ],
 
     editLink: {
-      pattern: 'https://github.com/datawhalechina/pumpkin-book/blob/main/docs/:path'
+      pattern: 'https://github.com/datawhalechina/pumpkin-book/edit/master/docs/:path'
     },
 
     footer: {
