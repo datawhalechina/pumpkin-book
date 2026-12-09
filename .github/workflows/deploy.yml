@@ -45,7 +45,7 @@ jobs:
       - name: Install dependencies
         run: npm ci # 或 pnpm install / yarn install / bun install
       - name: Build with VitePress
-        # 现在的公式插件接法构建时很占内存，默认的堆内存不够（JavaScript heap out of memory）；公开仓库的 ubuntu-latest 有 16GB
+        # 构建时堆内存峰值 2～3GB（限到 2GB 会 out of memory）。Node 默认的堆上限看机器内存：16GB 的 ubuntu-latest 约 4GB，够用；放宽到 8GB 留余量
         env:
           NODE_OPTIONS: --max-old-space-size=8192
         run: npm run docs:build # 或 pnpm docs:build / yarn docs:build / bun run docs:build
