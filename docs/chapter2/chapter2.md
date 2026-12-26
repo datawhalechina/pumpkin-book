@@ -411,8 +411,8 @@ $$\begin{aligned}
 \sum_{i=\overline{C}}^{m}\left(\begin{array}{c}{m} \\ {i}\end{array}\right) p_0^{i} (1-p_0)^{m-i}>\alpha
 \end{aligned}$$
 
-此时，$C$只能取$\overline{C}$或者$\overline{C}+1$。若$C$取$\overline{C}$，
-则相当于升高了检验水平$\alpha$；若$C$取$\overline{C}+1$则相当于降低了检验水平$\alpha$。具体如何取舍需要结合实际情况，一般的做法是使$\alpha$尽可能小，因此倾向于令$C$取$\overline{C}+1$。
+由于拒绝域为$X>C$，第一个不等式表明，取$C=\overline{C}$时，实际检验水平小于$\alpha$。第二个不等式表明，取$C=\overline{C}-1$时，实际检验水平大于$\alpha$。
+因此，使实际检验水平不超过$\alpha$的最小整数临界值为$\overline{C}$。
 
 下面考虑如何求解$\overline{C}$。易证$\beta_{\varphi}(p_0)$是关于$C$的减函数，再结合上述关于$\overline{C}$的两个不等式易推得
 
